@@ -53,11 +53,11 @@ O terminal mostra a porta (`47821`) e a chave de pareamento em `TOKEN PAREAMENTO
 
 Como os arquivos do `/master-router` ficam fora deste repo, siga estes passos para o Patchbay Pro enxergar tudo:
 
-1. Baixe os arquivos no repositorio do `/master-router`: [https://github.com/theSenf3i/my-skills](https://github.com/theSenf3i/my-skills) (via `git clone` ou **Code -> Download ZIP**).
+1. Baixe os arquivos no repositorio do `/master-router`: [https://github.com/theSenf3i/master-router](https://github.com/theSenf3i/master-router) (via `git clone` ou **Code -> Download ZIP**).
 2. Coloque o conteudo na pasta padrao que o Patchbay Pro ja procura automaticamente: `%USERPROFILE%\Documents\.AI_skills_guide`. Pelo PowerShell, fica assim:
 
 ```powershell
-git clone https://github.com/theSenf3i/my-skills.git "$env:USERPROFILE\Documents\.AI_skills_guide"
+git clone https://github.com/theSenf3i/master-router.git "$env:USERPROFILE\Documents\.AI_skills_guide"
 ```
 
 A estrutura esperada dentro dessa pasta e:
