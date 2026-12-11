@@ -108,29 +108,15 @@ Na aba **Config**, voce ja pega os JSONs prontos para copiar:
 
 ---
 
-## Parte 2: Sobre o `/master-router` (`Patchbay Pro`)
+## Parte 2: Olha o que tem no Patchbay Pro (`/master-router`)
 
-Quem trabalha com varias skills (`SKILL.md`) sabe como o modelo se comporta no cru: sem direcionamento, a IA responde no piloto automatico com codigo generico. Por outro lado, se voce jogar trinta manuais inteiros no chat de uma vez, ela se perde no meio de regra conflitante e comeca a errar detalhe besta.
+O Patchbay Lite ja resolve o trabalho bracal de ler arquivos, editar com diff e rodar terminal no `gemini.google.com`. So que, sem contexto de especialidade, o Gemini ainda responde no piloto automatico, mistura convencoes de arquitetura e trata um ajuste de duas linhas igual a uma refatoracao grande.
 
-E ai que entra o **`/master-router`** no **Patchbay Pro**. Ele olha direto para o grafo e para o catalogo no seu PC e entrega para a IA o pacote exato de instrucoes que aquela tarefa pede. Na pratica, a qualidade da resposta muda de nivel:
+No **[Patchbay Pro](https://github.com/theSenf3i/Patchbay-pro)**, antes de o modelo escrever uma linha de codigo, o **`/master-router`** consulta o grafo local e acende exatamente o bloco de especialidades da sua tarefa (frontend, backend, seguranca, debug, Roblox, Godot, video e afins), sem voce precisar decorar nome de comando nem colar manuais na mao.
 
-1. **Resposta de especialista em vez de chute generico (`SKILL_GRAPH.json` + `CATALOGO_INDEX.json`):**
-   - Extrai palavras-chave tecnicas em PT-BR e EN, pontua dominios e expande as conexoes certas no grafo (`composes_with`, `references`), deixando regras ultrapassadas (`supersedes`) de fora.
-   - Em vez de uma resposta rasa, a IA recebe exatamente as convencoes de arquitetura, seguranca, estilo e verificacao que combinam com o seu pedido.
-2. **Peso certo para o tamanho da tarefa (Tier 1, 2 e 3):**
-   - Tarefa curta (`Tier 1`) vai direto ao ponto, sem burocracia desnecessaria.
-   - Ajuste medio (`Tier 2`) ja puxa checklist de revisao e os padroes do dominio.
-   - Projeto grande (`Tier 3`) obriga plano estruturado antes de sair editando e ainda sugere os agentes especialistas do catalogo.
-3. **Menos ruido na cabeca da IA (`[card]` e `[full-read]`):**
-   - Regras diretas (`[card]`) entram num resumo enxuto de 1 ou 2 linhas, sem encher a conversa de texto repetido.
-   - Guias tecnicos pesados (`[full-read]`) entram so quando precisam mesmo (agrupados num unico `master-router-pack.md` ou lidos sob demanda via `read_skill`). Menos poluicao no prompt deixa o Gemini muito mais focado, assertivo e consistente.
-4. **Integrado direto no navegador:**
-   - Aba **Router** no Side Panel (filtros por categoria, `min-score` e `top`, selecao manual por skill ou agente, medidor de tamanho antes de enviar e historico salvo por workspace).
-   - Atalho `Ctrl+Shift+M` e interceptacao opcional quando voce digita `/master-router <tarefa>` e aperta `Enter`.
+### Teste um gostinho do Pro direto no navegador (grafo 3D)
 
-### Preview do grafo em 3D
-
-**[Veja e mexa no grafo completo em 3D aqui](https://thesenf3i.github.io/Patchbay-pro/)** (abre no navegador com orbita 3D, filtros por dominio e simulador de roteamento ao vivo).
+Da uma olhada no mapa real por baixo do capo (**806 skills** e **378 conexoes**). **[Clique aqui para abrir e mexer no grafo completo em 3D](https://thesenf3i.github.io/Patchbay-pro/)**: gira a esfera, filtra por dominio ou digita uma tarefa no simulador para ver na hora quais skills acendem juntas.
 
 <a href="https://thesenf3i.github.io/Patchbay-pro/">
   <picture>
@@ -140,9 +126,25 @@ E ai que entra o **`/master-router`** no **Patchbay Pro**. Ele olha direto para 
   </picture>
 </a>
 
+### O que muda na pratica dentro do Gemini Web
+
+1. **Resposta de especialista em vez de chute generico (`SKILL_GRAPH.json` + `CATALOGO_INDEX.json`):**
+   - Cruza palavras-chave tecnicas em PT-BR e EN, puxa as skills do dominio que trabalham juntas (`composes_with`, `references`) e deixa regras ultrapassadas (`supersedes`) de fora.
+   - Em vez de codigo generico, a IA recebe exatamente as convencoes de arquitetura, seguranca, estilo e verificacao que combinam com o seu pedido.
+2. **Peso certo para o tamanho da tarefa (Tier 1, 2 e 3):**
+   - Tarefa curta (`Tier 1`) vai direto ao ponto, sem burocracia desnecessaria.
+   - Ajuste medio (`Tier 2`) puxa checklist de revisao e os padroes do dominio.
+   - Projeto grande (`Tier 3`) obriga plano estruturado antes de sair editando e sugere os agentes especialistas do catalogo.
+3. **Menos ruido na cabeca da IA (`[card]` e `[full-read]`):**
+   - Regras curtas (`[card]`) entram num resumo direto de 1 ou 2 linhas.
+   - Guias tecnicos pesados (`[full-read]`) entram apenas quando fazem diferenca (agrupados em `master-router-pack.md` ou lidos sob demanda via `read_skill`). Menos bagunca no prompt deixa o Gemini mais focado, assertivo e consistente.
+4. **Tudo na mesma janela do navegador:**
+   - Aba **Router** no Side Panel (filtros por categoria, `min-score` e `top`, selecao manual por skill ou agente, medidor de tamanho antes de enviar e historico por workspace).
+   - Atalho `Ctrl+Shift+M` e interceptacao opcional quando voce digita `/master-router <tarefa>` e aperta `Enter`.
+
 ### Comparativo das duas edicoes
 
-| Recurso | Patchbay (este repo) | Patchbay Pro |
+| Recurso | Patchbay Lite (este repo) | Patchbay Pro |
 |---|---|---|
 | Extensao MV3 + barra flutuante no `gemini.google.com` | Sim | Sim |
 | Leitura de caminhos (`@arquivo`, pasta, `:linha`) | Sim | Sim |
@@ -152,4 +154,6 @@ E ai que entra o **`/master-router`** no **Patchbay Pro**. Ele olha direto para 
 | Aba `Router`, `Ctrl+Shift+M`, `route_skills` e `bundle_master_router` | Nao | Sim |
 | Roteamento por grafo (`SKILL_GRAPH.json`) e entrega `[card]`/`[full-read]` | Nao | Sim |
 
-As duas versoes estao de graca no GitHub e dividem exatamente o mesmo nucleo. Se voce quiser usar com a integracao do `/master-router` ligada, e so ir para o repositorio do [Patchbay Pro](https://github.com/theSenf3i/Patchbay-pro) e seguir o tutorial de la para baixar o `/master-router` separado e plugar no projeto.
+Curtiu o Lite e quer levar o Gemini Web com esse grafo inteiro ligado? As duas versoes sao abertas e gratuitas no GitHub, com o mesmo nucleo:
+
+**[Ir para o Patchbay Pro](https://github.com/theSenf3i/Patchbay-pro)** | **[Abrir o grafo 3D interativo](https://thesenf3i.github.io/Patchbay-pro/)**
