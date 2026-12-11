@@ -1,0 +1,143 @@
+# Patchbay
+
+Extensao Chromium (Side Panel IDE + script no `gemini.google.com`) ligada a um servidor MCP local de verdade, sem API key e sem mexer nos seus cookies.
+
+---
+
+## Parte 1: O projeto
+
+Se voce usa o Gemini direto no navegador, conhece a novela: toda hora tem que juntar arquivo, zipar pasta, subir anexo na mao e reexplicar o projeto quando muda tres linhas de codigo. O Patchbay corta essa volta. Voce continua usando a sua propria aba logada do `gemini.google.com` no Chrome, Edge ou Brave, manda `@src/arquivo.ts` ou `C:\caminho\do\projeto` e a extensao puxa direto do disco, ou executa chamadas MCP com preview de diff antes de encostar em qualquer linha.
+
+```text
+Navegador (sua aba real de gemini.google.com, ja logada)
+  ├── Content Script (Shadow DOM isolado):
+  │     • le caminhos (@relativo, C:\absoluto, faixas :10-40) com Ctrl+Shift+L
+  │     • empacota pastas inteiras respeitando .gitignore
+  │     • detecta blocos mcp-call na resposta e mostra card com diff + aprovacao
+  └── Side Panel IDE (ao lado do chat):
+        • Arquivos, Busca (grep regex), Exec, Tarefas, Skills, Term (SSE), Git + Checkpoints
+               │
+               │ chrome.runtime -> Service Worker
+               ▼ HTTP / SSE em 127.0.0.1:47821 (chave Bearer local + Origin travado)
+Daemon Local + Servidor MCP (@modelcontextprotocol/sdk, Node 22+)
+  • mesmo servidor atende a extensao (InMemoryTransport), --stdio e POST /mcp
+```
+
+### O que vem nesta edicao (Core)
+
+- **Leitura por caminho sem zipar na mao:** digite `@src/app.ts`, `@packages/server/src/daemon.ts:1-80` ou `C:\projetos\meu-app` no chat e aperte `Ctrl+Shift+L` (ou clique em **Ler caminhos**). Pastas com varios arquivos viram um unico `.md` filtrado pelo `.gitignore`, ignorando `node_modules` e binarios.
+- **Side Panel IDE:**
+  - **Arquivos:** arvore do workspace, filtro por nome, checkboxes para anexar, juntar `.md` ou jogar inline, e editor rapido que cria checkpoint automatico ao salvar.
+  - **Busca:** grep textual ou regex com filtro glob e envio de trecho direto para o prompt.
+  - **Exec:** fila espelhada dos `mcp-call` da aba, preview de diff colorido e runner manual para testar qualquer tool MCP.
+  - **Tarefas:** checklist da sessao sincronizada com `manage_checklist` + tarefas persistentes por workspace (`todo` / `in_progress` / `done`).
+  - **Skills:** indice local de `SKILL.md` com busca, visualizacao e envio direto para o Gemini.
+  - **Term:** executor PowerShell com stream ao vivo via SSE, envio de stdin e kill da arvore de processos.
+  - **Git:** branch, status, diff por arquivo e lista de checkpoints com **Desfazer** em 1 clique.
+- **4 modos de execucao (estilo agente):**
+  - **Request Review (`Review`):** leitura automatica no workspace; pausa pedindo confirmacao para escrever ou rodar comandos.
+  - **Auto-Approve (`Auto`):** le e altera arquivos no workspace automaticamente (sempre com checkpoint antes de mexer); terminal continua pedindo revisao.
+  - **Turbo:** automatiza leitura, escrita e comandos no workspace. Comandos de alto risco, arquivos sensiveis, caminhos externos e MCPs de terceiros continuam pausando.
+  - **Mega-Turbo (`MEGA`):** modo sem freio (inclui comandos marcados como alto risco e servidores MCP externos conectados). Exige aceitar um pop-up de aviso de seguranca antes de ativar, deixando claro que arquivos importantes podem ser alterados ou excluidos e que todo uso e por conta e risco do usuario, sem responsabilizacao do autor.
+- **Servidor MCP reaproveitavel:** alem da extensao, o mesmo servidor roda em modo `--stdio` ou Streamable HTTP (`POST /mcp`) para plugar em outros clientes compativeis com MCP.
+
+### Como instalar e rodar
+
+Requisitos: Node.js 22+ e npm.
+
+1. Clone e compile o monorepo:
+
+```powershell
+git clone https://github.com/theSenf3i/Patchbay.git
+cd Patchbay
+npm install
+npm run build
+```
+
+2. Suba o servidor local dando dois cliques no `start-bridge.cmd` (ou rodando direto no terminal):
+
+```powershell
+.\start-bridge.cmd
+```
+
+O terminal vai mostrar a porta (`47821`) e a chave de pareamento em `TOKEN PAREAMENTO`.
+
+3. Carregue a extensao no navegador:
+   - Abra `chrome://extensions` (ou `edge://extensions` / `brave://extensions`).
+   - Ligue o **Modo do desenvolvedor**.
+   - Clique em **Carregar sem compactacao** e selecione a pasta `packages\extension\dist`.
+   - Abra `https://gemini.google.com`, clique no icone do **Gemini Local Bridge** para abrir o Side Panel, cole a chave mostrada no terminal e clique em **Conectar e parear**.
+
+### Criando um Gem fixo no Gemini
+
+Para o Gemini responder usando blocos `mcp-call` sem voce colar instrucoes toda vez:
+
+1. No Side Panel, clique no icone de engrenagem (**Config**).
+2. Clique em **Copiar prompt do Gem**.
+3. Crie um Gem no `gemini.google.com` com esse texto nas instrucoes.
+
+### Usando o servidor MCP em outros clientes (opcional)
+
+Na aba **Config**, voce ja pega os JSONs prontos para copiar:
+
+- **Via `stdio`:**
+
+```json
+{
+  "mcpServers": {
+    "gemini-local-bridge": {
+      "command": "node",
+      "args": [
+        "--no-warnings",
+        "C:\\caminho\\para\\Patchbay\\packages\\server\\dist\\mcp-stdio.js"
+      ]
+    }
+  }
+}
+```
+
+- **Via Streamable HTTP:** `POST http://127.0.0.1:47821/mcp` com header `Authorization: Bearer <CHAVE_DO_TERMINAL>`.
+
+### Seguranca e manutencao do DOM
+
+- **Sem API key e sem cookie:** a extensao nao pede `cookies`, `webRequest` nem `<all_urls>`, e nao usa RPC interno privado do Google.
+- **Daemon travado em `127.0.0.1`:** toda chamada exige chave Bearer CSPRNG salva fora do projeto (`%APPDATA%\gemini-local-bridge\config.json`) e header `Origin` travado no ID pareado da sua extensao.
+- **Sandbox real de caminhos:** resolucao canonica com `fs.realpath` (bloqueia `..\..` e escapes por junction/symlink), bloqueio rigido da propria pasta de configuracao da chave, e confirmacao explicita (`Autorizar uma vez`) para `.env`, chaves SSH e bancos do navegador.
+- **Checkpoints e auditoria:** toda escrita/edicao salva snapshot antes no SQLite (`state.db`) e grava log JSONL (`audit.jsonl`) com segredos e chaves redigidos.
+- **Diagnostico DOM:** se o Google mudar o HTML do `gemini.google.com`, todos os seletores ficam isolados em [gemini-adapter.ts](packages/extension/src/content/gemini-adapter.ts) e voce testa na hora em **Config -> Rodar diagnostico**.
+
+---
+
+## Parte 2: Sobre o `/master-router` (`Patchbay Pro`)
+
+Quem trabalha com varias skills (`SKILL.md`) sabe como o modelo se comporta no cru: sem direcionamento, a IA responde no piloto automatico com codigo generico. Por outro lado, se voce jogar trinta manuais inteiros no chat de uma vez, ela se perde no meio de regra conflitante e comeca a errar detalhe besta.
+
+E ai que entra o **`/master-router`** no **Patchbay Pro**. Ele olha direto para o grafo e para o catalogo no seu PC e entrega para a IA o pacote exato de instrucoes que aquela tarefa pede. Na pratica, a qualidade da resposta muda de nivel:
+
+1. **Resposta de especialista em vez de chute generico (`SKILL_GRAPH.json` + `CATALOGO_INDEX.json`):**
+   - Extrai palavras-chave tecnicas em PT-BR e EN, pontua dominios e expande as conexoes certas no grafo (`composes_with`, `references`), deixando regras ultrapassadas (`supersedes`) de fora.
+   - Em vez de uma resposta rasa, a IA recebe exatamente as convencoes de arquitetura, seguranca, estilo e verificacao que combinam com o seu pedido.
+2. **Peso certo para o tamanho da tarefa (Tier 1, 2 e 3):**
+   - Tarefa curta (`Tier 1`) vai direto ao ponto, sem burocracia desnecessaria.
+   - Ajuste medio (`Tier 2`) ja puxa checklist de revisao e os padroes do dominio.
+   - Projeto grande (`Tier 3`) obriga plano estruturado antes de sair editando e ainda sugere os agentes especialistas do catalogo.
+3. **Menos ruido na cabeca da IA (`[card]` e `[full-read]`):**
+   - Regras diretas (`[card]`) entram num resumo enxuto de 1 ou 2 linhas, sem encher a conversa de texto repetido.
+   - Guias tecnicos pesados (`[full-read]`) entram so quando precisam mesmo (agrupados num unico `master-router-pack.md` ou lidos sob demanda via `read_skill`). Menos poluicao no prompt deixa o Gemini muito mais focado, assertivo e consistente.
+4. **Integrado direto no navegador:**
+   - Aba **Router** no Side Panel (filtros por categoria, `min-score` e `top`, selecao manual por skill ou agente, medidor de tamanho antes de enviar e historico salvo por workspace).
+   - Atalho `Ctrl+Shift+M` e interceptacao opcional quando voce digita `/master-router <tarefa>` e aperta `Enter`.
+
+### Comparativo das duas edicoes
+
+| Recurso | Patchbay (este repo) | Patchbay Pro |
+|---|---|---|
+| Extensao MV3 + barra flutuante no `gemini.google.com` | Sim | Sim |
+| Leitura de caminhos (`@arquivo`, pasta, `:linha`) | Sim | Sim |
+| Side Panel IDE (`Arquivos`, `Busca`, `Exec`, `Tarefas`, `Skills`, `Term`, `Git`) | Sim | Sim |
+| 4 modos (`Review`, `Auto-Approve`, `Turbo`, `Mega-Turbo`) | Sim | Sim |
+| Servidor MCP padrao (`--stdio` e `POST /mcp`) + checkpoints + sandbox | Sim | Sim |
+| Aba `Router`, `Ctrl+Shift+M`, `route_skills` e `bundle_master_router` | Nao | Sim |
+| Roteamento por grafo (`SKILL_GRAPH.json`) e entrega `[card]`/`[full-read]` | Nao | Sim |
+
+As duas versoes estao de graca no GitHub e dividem exatamente o mesmo nucleo. Se voce quiser usar com a integracao do `/master-router` ligada, e so ir para o repositorio do [Patchbay Pro](https://github.com/theSenf3i/Patchbay-pro) e seguir o tutorial de la para baixar o `/master-router` separado e plugar no projeto.
