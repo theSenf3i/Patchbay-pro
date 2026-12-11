@@ -128,6 +128,18 @@ E ai que entra o **`/master-router`** no **Patchbay Pro**. Ele olha direto para 
    - Aba **Router** no Side Panel (filtros por categoria, `min-score` e `top`, selecao manual por skill ou agente, medidor de tamanho antes de enviar e historico salvo por workspace).
    - Atalho `Ctrl+Shift+M` e interceptacao opcional quando voce digita `/master-router <tarefa>` e aperta `Enter`.
 
+### Preview do grafo em 3D
+
+**[Veja e mexa no grafo completo em 3D aqui](https://thesenf3i.github.io/Patchbay-pro/)** (abre no navegador com orbita 3D, filtros por dominio e simulador de roteamento ao vivo).
+
+<a href="https://thesenf3i.github.io/Patchbay-pro/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/master-router-3d-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/master-router-3d-light.png">
+    <img alt="Preview em 3D do grafo completo do /master-router (806 nos e 378 conexoes)" src="./assets/master-router-3d-light.png" width="100%">
+  </picture>
+</a>
+
 ### Comparativo das duas edicoes
 
 | Recurso | Patchbay (este repo) | Patchbay Pro |

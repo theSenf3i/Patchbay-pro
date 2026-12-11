@@ -17,6 +17,7 @@ const OMITTED_FILES = new Set([
   "packages/extension/src/sidepanel/lib/router-selection.ts",
   "scripts/sync-core.mjs",
   "docs/README.public.md",
+  "docs/index.html",
   "README.md",
   "package-lock.json",
 ]);

@@ -16,6 +16,18 @@ Sem guia, o modelo tende a responder no piloto automatico com codigo generico. S
   - Atalho `Ctrl+Shift+M` na caixa do Gemini Web e captura opcional de `/master-router <tarefa>` ao apertar `Enter`.
   - Tools MCP `route_skills` e `bundle_master_router` disponiveis tanto na extensao quanto via `--stdio` e `POST /mcp`.
 
+### Preview do grafo em 3D
+
+**[Veja e mexa no grafo completo em 3D aqui](https://thesenf3i.github.io/Patchbay-pro/)** (abre a versao interativa direto no navegador; offline, o arquivo local fica em [docs/index.html](docs/index.html)).
+
+<a href="https://thesenf3i.github.io/Patchbay-pro/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/master-router-3d-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/master-router-3d-light.png">
+    <img alt="Preview em 3D do grafo completo do /master-router (806 nos e 378 conexoes)" src="./assets/master-router-3d-light.png" width="100%">
+  </picture>
+</a>
+
 ### Base compartilhada com o Patchbay normal
 
 - **Leitura por caminho:** `Ctrl+Shift+L` (ou **Ler caminhos**) resolve `@arquivo`, faixas `:10-40` e pastas inteiras em `.md` respeitando `.gitignore`.
