@@ -1,0 +1,17 @@
+{
+  "name": "gemini-local-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w packages/shared && npm run build -w packages/server && npm run build -w packages/extension",
+    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w packages/server && npm run typecheck -w packages/extension",
+    "test": "npm run test -w packages/shared && npm run test -w packages/server && npm run test -w packages/extension",
+    "start": "node packages/server/dist/daemon.js",
+    "mcp": "node packages/server/dist/mcp-stdio.js",
+    "sync:core": "node scripts/sync-core.mjs"
+  }
+}

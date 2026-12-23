@@ -1,0 +1,22 @@
+{
+  "name": "@gemini-local-bridge/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test dist/test/*.test.js",
+    "start": "node dist/daemon.js",
+    "mcp": "node dist/mcp-stdio.js"
+  },
+  "dependencies": {
+    "@gemini-local-bridge/shared": "*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}
